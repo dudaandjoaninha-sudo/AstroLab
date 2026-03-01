@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AstroLab — Simulador de Astronomia</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cosmos:#020510; --deep:#060d1f; --panel:#0a1628; --panel2:#0d1e38;
+  --accent:#00d4ff; --accent2:#ff6b35; --accent3:#7fff6b; --gold:#ffd700;
+  --text:#c8ddf5; --muted:#4a6080;
+  --glow:0 0 20px rgba(0,212,255,0.4);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--cosmos);color:var(--text);font-family:'Space Mono',monospace;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
+
+header{display:flex;align-items:center;justify-content:space-between;padding:8px 20px;background:linear-gradient(90deg,#020815,#041030,#020815);border-bottom:1px solid rgba(0,212,255,0.2);flex-shrink:0;}
+.logo{font-family:'Orbitron',monospace;font-size:1.3rem;font-weight:900;letter-spacing:.15em;color:var(--accent);text-shadow:var(--glow);}
+.logo span{color:var(--accent2);}
+.subtitle{font-size:.55rem;color:var(--muted);letter-spacing:.2em;}
+.credit{font-size:.58rem;color:rgba(255,215,0,0.75);letter-spacing:.12em;font-style:italic;text-align:right;}
+
+nav{display:flex;gap:2px;background:var(--deep);padding:0 20px;border-bottom:1px solid rgba(0,212,255,0.1);flex-shrink:0;}
+.tab{padding:9px 18px;font-family:'Orbitron',monospace;font-size:.6rem;letter-spacing:.12em;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .3s;background:none;border-top:none;border-left:none;border-right:none;user-select:none;}
+.tab:hover{color:var(--accent);}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);text-shadow:var(--glow);}
+
+main{display:flex;flex:1;overflow:hidden;}
+
+.sidebar{width:258px;background:var(--panel);border-right:1px solid rgba(0,212,255,0.1);padding:12px;overflow-y:auto;flex-shrink:0;display:flex;flex-direction:column;gap:10px;}
+.sidebar::-webkit-scrollbar{width:3px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--muted);border-radius:2px;}
+
+.panel-title{font-family:'Orbitron',monospace;font-size:.56rem;letter-spacing:.2em;color:var(--accent);text-transform:uppercase;margin-bottom:5px;display:flex;align-items:center;gap:6px;}
+.panel-title::after{content:'';flex:1;height:1px;background:rgba(0,212,255,0.2);}
+
+.ctrl{background:var(--panel2);border:1px solid rgba(0,212,255,0.08);border-radius:8px;padding:10px;}
+
+.sl-row{display:flex;flex-direction:column;gap:3px;margin-bottom:8px;}
+.sl-lbl{font-size:.57rem;color:var(--muted);display:flex;justify-content:space-between;}
+.sl-lbl span{color:var(--accent);}
+input[type=range]{width:100%;-webkit-appearance:none;height:3px;background:rgba(0,212,255,0.2);border-radius:2px;outline:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 0 8px var(--accent);}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 12px;font-family:'Orbitron',monospace;font-size:.57rem;letter-spacing:.08em;border:1px solid var(--accent);background:rgba(0,212,255,0.05);color:var(--accent);border-radius:4px;cursor:pointer;transition:all .2s;width:100%;margin-bottom:5px;}
+.btn:hover{background:rgba(0,212,255,0.15);box-shadow:var(--glow);}
+.btn.active{background:rgba(0,212,255,0.2);box-shadow:var(--glow);}
+.btn.org{border-color:var(--accent2);color:var(--accent2);background:rgba(255,107,53,0.05);}
+.btn.org:hover{background:rgba(255,107,53,0.15);}
+.btn.gld{border-color:var(--gold);color:var(--gold);background:rgba(255,215,0,0.05);}
+.btn.gld.active{background:rgba(255,215,0,0.15);}
+
+.tog-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:5px;}
+.tog{padding:4px 9px;font-size:.53rem;font-family:'Space Mono',monospace;border:1px solid rgba(0,212,255,0.2);background:rgba(0,212,255,0.04);color:var(--muted);border-radius:3px;cursor:pointer;transition:all .2s;}
+.tog.on{border-color:var(--accent);color:var(--accent);background:rgba(0,212,255,0.1);}
+
+.info-box{background:rgba(0,212,255,0.04);border:1px solid rgba(0,212,255,0.12);border-radius:6px;padding:10px;font-size:.56rem;line-height:1.75;color:#7fa8cc;}
+.info-box strong{color:var(--accent);display:block;margin-bottom:4px;font-family:'Orbitron',monospace;font-size:.57rem;}
+
+.pl-list{display:flex;flex-direction:column;gap:3px;}
+.pl-item{display:flex;align-items:center;gap:7px;padding:5px 7px;border-radius:4px;cursor:pointer;transition:background .2s;border:1px solid transparent;font-size:.58rem;}
+.pl-item:hover{background:rgba(255,255,255,0.04);border-color:rgba(0,212,255,0.1);}
+.pl-item.sel{background:rgba(0,212,255,0.08);border-color:rgba(0,212,255,0.3);}
+.pl-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.pl-name{flex:1;}
+.pl-data{font-size:.52rem;color:var(--muted);}
+
+.canvas-area{flex:1;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 50%,#040e25 0%,#020510 70%);}
+canvas{position:absolute;top:0;left:0;width:100%;height:100%;}
+
+.hud{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:5px;pointer-events:none;}
+.hud-item{background:rgba(6,13,31,.88);border:1px solid rgba(0,212,255,.15);border-radius:4px;padding:5px 9px;font-size:.52rem;color:var(--muted);backdrop-filter:blur(4px);}
+.hud-item strong{color:var(--accent);}
+
+.info-strip{position:absolute;bottom:0;left:0;right:0;background:rgba(6,13,31,.92);border-top:1px solid rgba(0,212,255,.15);padding:7px 16px;display:flex;gap:20px;align-items:center;backdrop-filter:blur(8px);font-size:.55rem;color:var(--muted);}
+.is-item{display:flex;flex-direction:column;gap:1px;}
+.is-lbl{font-size:.48rem;letter-spacing:.15em;text-transform:uppercase;}
+.is-val{color:var(--accent);font-family:'Orbitron',monospace;font-size:.62rem;}
+
+.sel-info{position:absolute;bottom:46px;right:10px;background:rgba(6,13,31,.94);border:1px solid rgba(0,212,255,.22);border-radius:8px;padding:11px 14px;min-width:178px;backdrop-filter:blur(8px);font-size:.55rem;line-height:1.85;display:none;}
+.sel-info.vis{display:block;}
+.sel-name{font-family:'Orbitron',monospace;font-size:.72rem;color:var(--accent);margin-bottom:5px;text-shadow:var(--glow);}
+.sel-row{display:flex;justify-content:space-between;gap:14px;}
+.sel-key{color:var(--muted);}
+
+.kep-overlay{position:absolute;top:10px;left:10px;background:rgba(6,13,31,.9);border:1px solid rgba(255,215,0,.25);border-radius:8px;padding:10px 13px;font-size:.57rem;max-width:215px;line-height:1.7;backdrop-filter:blur(4px);display:none;}
+.kep-overlay .law-title{font-family:'Orbitron',monospace;font-size:.62rem;color:var(--gold);margin-bottom:5px;}
+.kep-overlay p{color:#9ab0cc;}
+.kep-overlay .formula{background:rgba(255,215,0,.08);border:1px solid rgba(255,215,0,.15);border-radius:4px;padding:5px;text-align:center;color:var(--gold);font-family:'Orbitron',monospace;font-size:.7rem;margin-top:7px;}
+
+.eclipse-alert{position:absolute;top:50%;left:50%;transform:translate(-50%,-260%);font-family:'Orbitron',monospace;font-size:.85rem;text-align:center;pointer-events:none;text-shadow:0 0 20px rgba(255,215,0,.7);display:none;animation:pls 1s infinite alternate;}
+@keyframes pls{from{opacity:.7}to{opacity:1}}
+
+.phase-hud{position:absolute;top:10px;left:10px;background:rgba(6,13,31,.9);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:10px 14px;font-size:.55rem;line-height:1.8;backdrop-filter:blur(4px);display:none;}
+.phase-hud .ph-name{font-family:'Orbitron',monospace;font-size:.7rem;color:#fff;margin-bottom:4px;}
+
+.drag-hint{position:absolute;bottom:46px;left:50%;transform:translateX(-50%);background:rgba(6,13,31,.85);border:1px solid rgba(0,212,255,.15);border-radius:20px;padding:5px 14px;font-size:.52rem;color:var(--muted);pointer-events:none;white-space:nowrap;}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">ASTRO<span>LAB</span></div>
+    <div class="subtitle">Simulador Interativo de Astronomia — Ensino Médio</div>
+  </div>
+  <div>
+    <div class="credit">✦ Criado por Eduarda Castro ✦</div>
+    <div class="subtitle" style="margin-top:3px;text-align:right">Leis de Newton e Kepler</div>
+    <div style="margin-top:4px;text-align:right;font-size:.48rem;color:rgba(100,160,210,0.6);letter-spacing:.06em;font-style:italic">Escalas de tamanho e distância simplificadas para fins de visualização</div>
+  </div>
+</header>
+
+<nav>
+  <button class="tab active" id="tab-solar"  onclick="switchTab('solar')">🪐 Sistema Solar</button>
+  <button class="tab"        id="tab-kepler" onclick="switchTab('kepler')">📐 Leis de Kepler</button>
+  <button class="tab"        id="tab-grav"   onclick="switchTab('grav')">⚛️ Gravitação</button>
+  <button class="tab"        id="tab-luna"   onclick="switchTab('luna')">🌙 Lua & Eclipses</button>
+</nav>
+
+<main>
+  <div class="sidebar" id="sidebar"></div>
+  <div class="canvas-area" id="ca">
+    <canvas id="cvs"></canvas>
+    <div class="hud">
+      <div class="hud-item">TEMPO: <strong id="hudT">0.0 anos</strong></div>
+      <div class="hud-item">VEL: <strong id="hudS">1×</strong></div>
+    </div>
+    <div class="kep-overlay"   id="kepOv"></div>
+    <div class="eclipse-alert" id="ecAlert"></div>
+    <div class="phase-hud"     id="phHud"></div>
+    <div class="sel-info"      id="selInfo"><div class="sel-name" id="selName"></div><div id="selData"></div></div>
+    <div class="drag-hint"     id="dHint">🖱 Arraste planetas • Scroll para zoom • Clique para detalhes</div>
+    <div class="info-strip">
+      <div class="is-item"><div class="is-lbl">Módulo</div><div class="is-val" id="modLbl">Sistema Solar</div></div>
+      <div class="is-item"><div class="is-lbl">Dica</div><div class="is-val" id="modHint" style="color:var(--muted);font-size:.52rem">Arraste planetas</div></div>
+    </div>
+  </div>
+</main>
+
+<script>
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+let CUR='solar',paused=false,speed=1;
+// Variáveis de visualização mantidas apenas em window para que tog() e os draws usem sempre a mesma referência
+window.showOrb=true;window.showLbl=true;window.showVec=false;window.showGrid=false;
+let selPl=null,dragging=null,wasDragging=false;
+let zoom=1,panX=0,panY=0,isPan=false,panStart=null;
+let tAnim=0,kepLaw=1,kepAngle=0,kepSweep=[];
+let lunaAngle=0,gravBodies=[],gravPreset='default';
+
+// ═══════════════════════════════════════════════
+// PLANET DATA
+// CORREÇÃO 1 & 2: Velocidades angulares (spd) recalculadas pela 3ª Lei de Kepler.
+// Usando a Terra como referência (orbit=138, spd=1.00), a velocidade correta
+// de cada planeta é spd = (138/orbit)^1.5, garantindo T²∝a³ em toda a simulação.
+// Os períodos (period) foram ajustados para refletir os valores reais em anos terrestres.
+// ═══════════════════════════════════════════════
+const PT=[
+  {name:'Mercúrio',color:'#b5b5b5',r:4,  orbit:62,  spd:Math.pow(138/62,  1.5), period:.24,  mass:'3.3×10²³ kg',dist:'57.9 Mkm', eccen:.205,ao:0,info:'Menor planeta. Um dia = 59 dias terrestres.'},
+  {name:'Vênus',   color:'#e8c97a',r:7,  orbit:96,  spd:Math.pow(138/96,  1.5), period:.62,  mass:'4.9×10²⁴ kg',dist:'108 Mkm',  eccen:.007,ao:0,info:'Mais quente (460°C). Rotação retrógrada.'},
+  {name:'Terra',   color:'#4ba3e3',r:7,  orbit:138, spd:Math.pow(138/138, 1.5), period:1.0,  mass:'6.0×10²⁴ kg',dist:'150 Mkm',  eccen:.017,ao:0,info:'Único planeta com vida conhecida.'},
+  {name:'Marte',   color:'#c1440e',r:5,  orbit:178, spd:Math.pow(138/178, 1.5), period:1.88, mass:'6.4×10²³ kg',dist:'228 Mkm',  eccen:.093,ao:0,info:'O planeta vermelho. Tem o maior vulcão do SS.'},
+  {name:'Júpiter', color:'#c88b3a',r:18, orbit:255, spd:Math.pow(138/255, 1.5), period:11.9, mass:'1.9×10²⁷ kg',dist:'778 Mkm',  eccen:.049,ao:0,info:'Maior planeta. Tempestade de 300+ anos.'},
+  {name:'Saturno', color:'#e4d191',r:15, orbit:323, spd:Math.pow(138/323, 1.5), period:29.5, mass:'5.7×10²⁶ kg',dist:'1.43 Bkm', eccen:.057,ao:0,info:'Anéis de gelo e rocha. 83 luas.'},
+  {name:'Urano',   color:'#7de8e8',r:11, orbit:378, spd:Math.pow(138/378, 1.5), period:84.0, mass:'8.7×10²⁵ kg',dist:'2.87 Bkm', eccen:.046,ao:0,info:'Eixo inclinado 98°. Gigante de gelo.'},
+  {name:'Netuno',  color:'#4b70dd',r:10, orbit:422, spd:Math.pow(138/422, 1.5), period:165,  mass:'1.0×10²⁶ kg',dist:'4.50 Bkm', eccen:.010,ao:0,info:'Ventos de 2.100 km/h. Descoberto por cálculos.'},
+];
+let planets=PT.map(p=>({...p}));
+
+// ═══════════════════════════════════════════════
+// CANVAS
+// ═══════════════════════════════════════════════
+const cvs=document.getElementById('cvs');
+const ctx=cvs.getContext('2d');
+function resize(){const a=document.getElementById('ca');cvs.width=a.clientWidth;cvs.height=a.clientHeight;}
+window.addEventListener('resize',()=>{resize();if(CUR==='grav')initGrav(gravPreset);});resize();
+
+const STARS=Array.from({length:320},()=>({x:Math.random(),y:Math.random(),s:Math.random()*1.4+.2,a:Math.random()*.7+.2,tw:Math.random()*Math.PI*2}));
+
+// ═══════════════════════════════════════════════
+// DRAW UTILS
+// ═══════════════════════════════════════════════
+function drawStars(){
+  STARS.forEach(s=>{
+    const tw=Math.sin(Date.now()*.0007+s.tw)*.22;
+    ctx.beginPath();ctx.arc(s.x*cvs.width,s.y*cvs.height,s.s,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,255,255,${s.a+tw*.12})`;ctx.fill();
+  });
+}
+function lighten(h){const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);return`rgb(${Math.min(255,r+65)},${Math.min(255,g+65)},${Math.min(255,b+65)})`;}
+function darken(h){const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);return`rgb(${Math.max(0,r-40)},${Math.max(0,g-40)},${Math.max(0,b-40)})`;}
+
+function drawSun(cx,cy,r,t){
+  const g=ctx.createRadialGradient(cx,cy,0,cx,cy,r*5);
+  g.addColorStop(0,'rgba(255,220,60,.55)');g.addColorStop(.35,'rgba(255,140,0,.18)');g.addColorStop(1,'transparent');
+  ctx.beginPath();ctx.arc(cx,cy,r*5,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+  for(let i=0;i<8;i++){
+    const a=(i/8)*Math.PI*2+t*.08;
+    const fl=r*1.5+Math.sin(t*1.5+i)*r*.35;
+    ctx.beginPath();ctx.moveTo(cx,cy);
+    ctx.quadraticCurveTo(cx+Math.cos(a+.3)*r*1.2,cy+Math.sin(a+.3)*r*1.2,cx+Math.cos(a)*fl,cy+Math.sin(a)*fl);
+    ctx.strokeStyle=`rgba(255,${150+i*12},0,.12)`;ctx.lineWidth=3;ctx.stroke();
+  }
+  const sg=ctx.createRadialGradient(cx-r*.3,cy-r*.3,0,cx,cy,r);
+  sg.addColorStop(0,'#fff5a0');sg.addColorStop(.4,'#FFD700');sg.addColorStop(1,'#ff8800');
+  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle=sg;ctx.fill();
+}
+
+function drawPlanet(x,y,p,sel){
+  if(sel){
+    ctx.beginPath();ctx.arc(x,y,p.r*3,0,Math.PI*2);
+    ctx.strokeStyle='rgba(0,212,255,.45)';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.beginPath();ctx.arc(x,y,p.r*3.5+Math.sin(tAnim*4)*3,0,Math.PI*2);
+    ctx.strokeStyle='rgba(0,212,255,.18)';ctx.lineWidth=1;ctx.stroke();
+  }
+  const pg=ctx.createRadialGradient(x-p.r*.3,y-p.r*.3,0,x,y,p.r);
+  pg.addColorStop(0,lighten(p.color));pg.addColorStop(1,darken(p.color));
+  ctx.beginPath();ctx.arc(x,y,p.r,0,Math.PI*2);ctx.fillStyle=pg;ctx.fill();
+  if(p.name==='Saturno'){
+    ctx.save();ctx.translate(x,y);ctx.rotate(.3);
+    ctx.beginPath();ctx.ellipse(0,0,p.r*2.5,p.r*.5,0,0,Math.PI*2);ctx.strokeStyle='rgba(228,209,145,.35)';ctx.lineWidth=4;ctx.stroke();
+    ctx.beginPath();ctx.ellipse(0,0,p.r*2.0,p.r*.4,0,0,Math.PI*2);ctx.strokeStyle='rgba(228,209,145,.2)';ctx.lineWidth=6;ctx.stroke();
+    ctx.restore();
+  }
+}
+
+// CORREÇÃO 9: plPos agora usa a equação polar da elipse r = a(1-e²)/(1+e·cosθ)
+// para planetas com excentricidade definida, tornando as órbitas elípticas
+// consistentes com a 1ª Lei de Kepler exibida na aba Kepler.
+function plPos(p,cx,cy,t){
+  const ang=t*p.spd+(p.ao||0);
+  const e=p.eccen||0;
+  // raio variável pela equação polar da elipse (foco na origem)
+  const r=e>0 ? p.orbit*(1-e*e)/(1+e*Math.cos(ang)) : p.orbit;
+  return{x:cx+Math.cos(ang)*r,y:cy+Math.sin(ang)*r,ang};
+}
+
+// ═══════════════════════════════════════════════
+// SOLAR DRAW
+// ═══════════════════════════════════════════════
+function drawSolar(t){
+  ctx.clearRect(0,0,cvs.width,cvs.height);
+  // Stars drawn in screen space (before transform) so they don't scale with zoom
+  drawStars();
+  ctx.save();ctx.translate(panX,panY);ctx.scale(zoom,zoom);
+  // cx/cy in world space: screen center minus pan, divided by zoom
+  const cx=(cvs.width/2-panX)/zoom,cy=(cvs.height/2-panY)/zoom;
+
+  if(window.showGrid){
+    ctx.strokeStyle='rgba(0,212,255,.05)';ctx.lineWidth=.5;
+    for(let i=-700;i<900;i+=60){ctx.beginPath();ctx.moveTo(cx+i,cy-700);ctx.lineTo(cx+i,cy+700);ctx.stroke();}
+    for(let i=-700;i<700;i+=60){ctx.beginPath();ctx.moveTo(cx-700,cy+i);ctx.lineTo(cx+700,cy+i);ctx.stroke();}
+  }
+
+  if(window.showOrb) planets.forEach(p=>{
+    // Desenha a órbita como elipse usando os parâmetros corretos
+    const e=p.eccen||0;
+    const a=p.orbit; // semi-eixo maior (aproximado pelo raio orbital)
+    const b=a*Math.sqrt(1-e*e); // semi-eixo menor
+    const c=a*e; // distância foco-centro
+    // Centro da elipse em (cx-c, cy) para que o Sol em (cx,cy) fique no foco correto (foco direito)
+    ctx.beginPath();ctx.ellipse(cx-c,cy,a,b,0,0,Math.PI*2);
+    ctx.strokeStyle='rgba(255,255,255,.06)';ctx.lineWidth=1;ctx.setLineDash([4,8]);ctx.stroke();ctx.setLineDash([]);
+  });
+
+  drawSun(cx,cy,28,t);
+
+  planets.forEach((p,i)=>{
+    const pos=plPos(p,cx,cy,t);
+    if(window.showVec){
+      // Vetor tangencial correto para órbitas elípticas: derivada da posição polar
+      // dx/dθ = -sin(θ)·r + cos(θ)·(dr/dθ) ; dy/dθ = cos(θ)·r + sin(θ)·(dr/dθ)
+      const _e=p.eccen||0;
+      const _ang=pos.ang;
+      const _r=_e>0 ? p.orbit*(1-_e*_e)/(1+_e*Math.cos(_ang)) : p.orbit;
+      const _drdt=_e>0 ? p.orbit*(1-_e*_e)*_e*Math.sin(_ang)/Math.pow(1+_e*Math.cos(_ang),2) : 0;
+      let tvx=-Math.sin(_ang)*_r+Math.cos(_ang)*_drdt;
+      let tvy= Math.cos(_ang)*_r+Math.sin(_ang)*_drdt;
+      const tlen=Math.sqrt(tvx*tvx+tvy*tvy)||1;
+      tvx=tvx/tlen*22; tvy=tvy/tlen*22;
+      ctx.beginPath();ctx.moveTo(pos.x,pos.y);ctx.lineTo(pos.x+tvx,pos.y+tvy);
+      ctx.strokeStyle='rgba(127,255,107,.75)';ctx.lineWidth=1.5;ctx.stroke();
+      ctx.beginPath();ctx.arc(pos.x+tvx,pos.y+tvy,2.5,0,Math.PI*2);ctx.fillStyle='rgba(127,255,107,.9)';ctx.fill();
+    }
+    drawPlanet(pos.x,pos.y,p,selPl===i);
+    if(window.showLbl){ctx.font='9px Space Mono';ctx.fillStyle='rgba(200,221,245,.7)';ctx.textAlign='center';ctx.fillText(p.name,pos.x,pos.y-p.r-5);}
+  });
+  ctx.restore();
+
+  if(selPl!==null){
+    const p=planets[selPl];
+    document.getElementById('selName').textContent=p.name;
+    document.getElementById('selData').innerHTML=`
+      <div class="sel-row"><span class="sel-key">Massa</span><span>${p.mass}</span></div>
+      <div class="sel-row"><span class="sel-key">Distância ao Sol</span><span>${p.dist}</span></div>
+      <div class="sel-row"><span class="sel-key">Período</span><span>${p.period} anos</span></div>
+      <div class="sel-row"><span class="sel-key">Excentricidade</span><span>${p.eccen}</span></div>
+      <div class="sel-row"><span class="sel-key">Raio orbital</span><span>${Math.round(p.orbit)} (sim)</span></div>
+      <div style="margin-top:6px;font-size:.5rem;color:#4a7090;line-height:1.6">${p.info}</div>`;
+    document.getElementById('selInfo').className='sel-info vis';
+  }
+}
+
+// ═══════════════════════════════════════════════
+// KEPLER DRAW
+// ═══════════════════════════════════════════════
+function drawKepler(t){
+  ctx.clearRect(0,0,cvs.width,cvs.height);drawStars();
+  const cx=cvs.width/2,cy=cvs.height/2;
+  const a=Math.min(cvs.width,cvs.height)*.32,b=a*.6,c=Math.sqrt(a*a-b*b),fx=cx+c,fy=cy;
+
+  ctx.beginPath();ctx.ellipse(cx,cy,a,b,0,0,Math.PI*2);
+  ctx.strokeStyle='rgba(255,107,53,.3)';ctx.lineWidth=1.5;ctx.setLineDash([4,8]);ctx.stroke();ctx.setLineDash([]);
+
+  if(kepLaw===1){
+    ctx.beginPath();ctx.moveTo(cx-a,cy);ctx.lineTo(cx+a,cy);ctx.strokeStyle='rgba(0,212,255,.3)';ctx.lineWidth=1;ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cx,cy-b);ctx.lineTo(cx,cy+b);ctx.strokeStyle='rgba(127,255,107,.3)';ctx.lineWidth=1;ctx.stroke();
+    ctx.font='10px Space Mono';ctx.textAlign='center';
+    ctx.fillStyle='rgba(0,212,255,.8)';ctx.fillText('semi-eixo maior (a)',cx,cy+b+22);
+    ctx.fillStyle='rgba(127,255,107,.8)';ctx.save();ctx.translate(cx+a+18,cy);ctx.rotate(-Math.PI/2);ctx.fillText('semi-eixo menor (b)',0,0);ctx.restore();
+
+    if(!paused) kepAngle+=.006*speed;
+    const px=cx+a*Math.cos(kepAngle),py=cy+b*Math.sin(kepAngle);
+    ctx.beginPath();ctx.moveTo(fx,fy);ctx.lineTo(px,py);ctx.strokeStyle='rgba(255,215,0,.6)';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.font='9px Space Mono';ctx.fillStyle='rgba(255,215,0,.75)';ctx.textAlign='center';
+    ctx.fillText('raio vetor (r)',(fx+px)/2+10,(fy+py)/2-8);
+    ctx.beginPath();ctx.arc(cx-c,cy,3,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.3)';ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.4)';ctx.textAlign='left';ctx.fillText('Foco 2',cx-c+6,cy-8);
+    ctx.fillStyle='rgba(255,215,0,.6)';ctx.fillText('Foco 1 (Sol)',fx+8,fy-10);
+    drawSun(fx,fy,22,t);drawPlanet(px,py,{r:12,color:'#ff6b35',name:''},false);
+
+  }else if(kepLaw===2){
+    // CORREÇÃO 3: Removido o Math.max que suprimia a aceleração no periélio.
+    // A velocidade angular agora é proporcional a 1/r² (conservação do momento
+    // angular: L = m·r²·ω = constante), onde r é a distância real ao foco.
+    // Isso torna visível a diferença de velocidade entre periélio e afélio,
+    // que é justamente o fenômeno que a 2ª Lei de Kepler demonstra.
+    // Distância real ao foco (fx=cx+c): planeta em (cx+a·cos, cy+b·sin), foco em (cx+c, cy)
+    // dx = (cx+a·cos) - (cx+c) = a·cos - c
+    const dx=a*Math.cos(kepAngle)-c, dy=b*Math.sin(kepAngle);
+    const r2=Math.max(dx*dx+dy*dy,100);
+    if(!paused) kepAngle+=(a*b/r2)*.012*speed;
+    const px=cx+a*Math.cos(kepAngle),py=cy+b*Math.sin(kepAngle);
+    kepSweep.push({x:px,y:py});if(kepSweep.length>55)kepSweep.shift();
+    if(kepSweep.length>2){
+      ctx.beginPath();ctx.moveTo(fx,fy);kepSweep.forEach(p=>ctx.lineTo(p.x,p.y));ctx.closePath();
+      ctx.fillStyle='rgba(255,215,0,.09)';ctx.strokeStyle='rgba(255,215,0,.3)';ctx.lineWidth=1;ctx.fill();ctx.stroke();
+    }
+    const isNear=Math.sqrt((px-fx)**2+(py-fy)**2)<a*.5;
+    ctx.beginPath();ctx.moveTo(fx,fy);ctx.lineTo(px,py);ctx.strokeStyle='rgba(255,107,53,.8)';ctx.lineWidth=2;ctx.stroke();
+    ctx.font='9px Space Mono';ctx.fillStyle='rgba(255,215,0,.85)';ctx.textAlign='center';
+    ctx.fillText(isNear?'↑ Mais rápido (periélio)':'↓ Mais lento (afélio)',px,py+(isNear?-18:18));
+    drawSun(fx,fy,22,t);drawPlanet(px,py,{r:12,color:'#ff6b35',name:''},false);
+
+  }else{
+    if(!paused) kepAngle+=.005*speed;
+    const o3=[{ra:a*.38,rb:a*.38*.75,col:'#ff6b35',nm:'Planeta A'},{ra:a*.65,rb:a*.65*.72,col:'#00d4ff',nm:'Planeta B'},{ra:a,rb:b,col:'#7fff6b',nm:'Planeta C'}];
+    o3.forEach(o=>{
+      ctx.beginPath();ctx.ellipse(cx,cy,o.ra,o.rb,0,0,Math.PI*2);ctx.strokeStyle=o.col+'44';ctx.lineWidth=1.5;ctx.stroke();
+      const ang=kepAngle*(1/Math.pow(o.ra/a,1.5));
+      const ppx=cx+o.ra*Math.cos(ang),ppy=cy+o.rb*Math.sin(ang);
+      drawPlanet(ppx,ppy,{r:9,color:o.col,name:''},false);
+      ctx.font='9px Space Mono';ctx.fillStyle=o.col;ctx.textAlign='center';ctx.fillText(o.nm,ppx,ppy-14);
+    });
+    drawSun(cx,cy,22,t);
+    ctx.font='10px Space Mono';ctx.fillStyle='rgba(255,215,0,.65)';ctx.textAlign='left';ctx.fillText('T² ∝ a³',16,cvs.height-100);
+    // Tabela da 3ª Lei: períodos calculados por T = a^1.5 (com a Terra como referência).
+    // Planeta A: a=0.38 → T=0.38^1.5≈0.23 | Planeta B: a=0.65 → T=0.65^1.5≈0.52 | Planeta C: a=1.00 → T=1.00
+    const rows=[['Planeta A','0.23','0.38'],['Planeta B','0.52','0.65'],['Planeta C','1.00','1.00']];
+    const cols=[o3[0].col,o3[1].col,o3[2].col];
+    ctx.font='8px Space Mono';ctx.fillStyle='rgba(200,221,245,.45)';ctx.fillText('Planeta     T(anos)   a(UA)',16,cvs.height-82);
+    rows.forEach((r,i)=>{ctx.fillStyle=cols[i]+'aa';ctx.fillText(r.join('         '),16,cvs.height-68+i*14);});
+  }
+
+  const kd=document.getElementById('kepOv');kd.style.display='block';
+  const FML=['T²/a³ = k','dA/dt = cte','T² ∝ a³'];
+  const TTL=['1ª Lei — Órbitas Elípticas','2ª Lei — Lei das Áreas','3ª Lei — Lei dos Períodos'];
+  const DSC=['Todo planeta descreve uma elipse com o Sol num dos focos. e = c/a','O raio vetor varre áreas iguais em tempos iguais. Mais rápido no periélio!','T²/a³ = constante para todos os planetas do mesmo sistema.'];
+  kd.innerHTML=`<div class="law-title">${TTL[kepLaw-1]}</div><p>${DSC[kepLaw-1]}</p><div class="formula">${FML[kepLaw-1]}</div>`;
+}
+
+// ═══════════════════════════════════════════════
+// GRAVITY DRAW
+// ═══════════════════════════════════════════════
+function initGrav(p){gravPreset=p;
+  const cx=cvs.width/2,cy=cvs.height/2;
+  if(p==='binary'){gravBodies=[{x:cx-110,y:cy,vx:0,vy:-1.3,mass:2,r:12,color:'#4ba3e3',trail:[],name:'Estrela A'},{x:cx+110,y:cy,vx:0,vy:1.3,mass:2,r:12,color:'#ff6b35',trail:[],name:'Estrela B'}];}
+  else if(p==='three'){gravBodies=[{x:cx,y:cy-130,vx:1.4,vy:0,mass:1.5,r:10,color:'#4ba3e3',trail:[],name:'Corpo A'},{x:cx+112,y:cy+65,vx:-.7,vy:-1.2,mass:1.5,r:10,color:'#ff6b35',trail:[],name:'Corpo B'},{x:cx-112,y:cy+65,vx:-.7,vy:1.2,mass:1.5,r:10,color:'#7fff6b',trail:[],name:'Corpo C'}];}
+  else{gravBodies=[{x:cx-120,y:cy,vx:0,vy:-1.2,mass:1,r:10,color:'#4ba3e3',trail:[],name:'Corpo 1'},{x:cx+120,y:cy,vx:0,vy:1.2,mass:1,r:10,color:'#ff6b35',trail:[],name:'Corpo 2'}];}
+}
+
+function drawGravity(t){
+  ctx.clearRect(0,0,cvs.width,cvs.height);drawStars();
+  const G=3000,dt=.016*speed;
+  if(!paused&&gravBodies.length>=2){
+    for(let i=0;i<gravBodies.length;i++){
+      let ax=0,ay=0;
+      for(let j=0;j<gravBodies.length;j++){
+        if(i===j)continue;
+        const dx=gravBodies[j].x-gravBodies[i].x,dy=gravBodies[j].y-gravBodies[i].y;
+        const d2=Math.max(dx*dx+dy*dy,400),d=Math.sqrt(d2);
+        const f=G*gravBodies[i].mass*gravBodies[j].mass/d2;
+        ax+=f*dx/d/gravBodies[i].mass;ay+=f*dy/d/gravBodies[i].mass;
+      }
+      gravBodies[i].vx+=ax*dt;gravBodies[i].vy+=ay*dt;
+    }
+    gravBodies.forEach(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;b.trail.push({x:b.x,y:b.y});if(b.trail.length>250)b.trail.shift();});
+    // Auto-reset if any body leaves the canvas by a large margin
+    const margin=400;
+    const anyOut=gravBodies.some(b=>b.x<-margin||b.x>cvs.width+margin||b.y<-margin||b.y>cvs.height+margin);
+    if(anyOut){initGrav(gravPreset);buildSidebar();return;}
+    const tM=gravBodies.reduce((s,b)=>s+b.mass,0);
+    const cmx=gravBodies.reduce((s,b)=>s+b.x*b.mass,0)/tM,cmy=gravBodies.reduce((s,b)=>s+b.y*b.mass,0)/tM;
+    ctx.beginPath();ctx.arc(cmx,cmy,5,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.25)';ctx.fill();
+    ctx.font='9px Space Mono';ctx.fillStyle='rgba(255,255,255,.35)';ctx.textAlign='center';ctx.fillText('CM',cmx,cmy-9);
+    for(let i=0;i<gravBodies.length;i++)for(let j=i+1;j<gravBodies.length;j++){
+      const dx=gravBodies[j].x-gravBodies[i].x,dy=gravBodies[j].y-gravBodies[i].y,d=Math.sqrt(dx*dx+dy*dy);
+      ctx.beginPath();ctx.moveTo(gravBodies[i].x,gravBodies[i].y);ctx.lineTo(gravBodies[j].x,gravBodies[j].y);
+      ctx.strokeStyle=`rgba(255,215,0,${Math.min(.45,3500/d)})`;ctx.lineWidth=1;ctx.setLineDash([3,5]);ctx.stroke();ctx.setLineDash([]);
+    }
+  }
+  gravBodies.forEach(b=>{
+    if(b.trail.length<2)return;
+    ctx.beginPath();ctx.moveTo(b.trail[0].x,b.trail[0].y);b.trail.forEach(p=>ctx.lineTo(p.x,p.y));
+    ctx.strokeStyle=b.color+'44';ctx.lineWidth=1.5;ctx.stroke();
+  });
+  gravBodies.forEach(b=>{
+    const r=b.r*Math.pow(b.mass,.4);
+    const pg=ctx.createRadialGradient(b.x-r*.3,b.y-r*.3,0,b.x,b.y,r);
+    pg.addColorStop(0,lighten(b.color));pg.addColorStop(1,darken(b.color));
+    ctx.beginPath();ctx.arc(b.x,b.y,r,0,Math.PI*2);ctx.fillStyle=pg;ctx.fill();
+    if(window.showVec){const mg=15;
+      ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x+b.vx*mg,b.y+b.vy*mg);ctx.strokeStyle='rgba(127,255,107,.7)';ctx.lineWidth=1.5;ctx.stroke();
+    }
+    ctx.font='9px Space Mono';ctx.fillStyle=b.color;ctx.textAlign='center';ctx.fillText(b.name,b.x,b.y-r-6);
+    ctx.fillStyle='rgba(150,180,210,.5)';ctx.fillText(`m=${b.mass.toFixed(1)}`,b.x,b.y-r-17);
+  });
+  // CORREÇÃO 8: Fórmula exibida agora esclarece que r é a distância entre centros de massa.
+  ctx.font='11px Space Mono';ctx.fillStyle='rgba(255,215,0,.45)';ctx.textAlign='left';ctx.fillText('F = G · m₁ · m₂ / r²',16,cvs.height-72);
+  ctx.font='8px Space Mono';ctx.fillStyle='rgba(100,150,200,.4)';
+  ctx.fillText('G = 6.674×10⁻¹¹ N·m²·kg⁻²  |  r = distância entre centros de massa',16,cvs.height-57);
+  ctx.fillText('Linha tracejada = força gravitacional entre os corpos',16,cvs.height-43);
+  ctx.fillText('• ponto branco = Centro de Massa do sistema',16,cvs.height-29);
+}
+
+// ═══════════════════════════════════════════════
+// LUNA DRAW
+// ═══════════════════════════════════════════════
+function drawLuna(t){
+  ctx.clearRect(0,0,cvs.width,cvs.height);drawStars();
+  const cx=cvs.width/2,cy=cvs.height/2;
+  const earthR=38,moonR=13;
+
+  // CORREÇÃO 4: Raio orbital da Lua corrigido para ser (quase) circular.
+  // A órbita real da Lua tem excentricidade 0,0549 — praticamente circular.
+  // O fator original de 0.12 no eixo Y criava uma elipse absurdamente achatada (8.3:1).
+  // Agora usamos excentricidade real: semi-eixo menor = semi-eixo maior × √(1-e²).
+  const moonEccen=0.0549;
+  const moA=170; // semi-eixo maior (simulação)
+  const moB=moA*Math.sqrt(1-moonEccen*moonEccen); // semi-eixo menor ≈ 169.7
+
+  // Sol posicionado à esquerda a uma distância fixa de cx, garantindo detecção correta em qualquer resolução
+  const sunX=Math.max(90, cx-280),sunY=cy;
+
+  if(!paused) lunaAngle+=.007*speed;
+
+  // Posição da Lua com órbita quase circular
+  const moonX=cx+Math.cos(lunaAngle)*moA;
+  const moonY=cy+Math.sin(lunaAngle)*moB;
+
+  // Raios solares paralelos (Sol muito distante = luz colimada)
+  for(let i=-3;i<=3;i++){
+    const ry=cy+i*30;
+    ctx.beginPath();ctx.moveTo(sunX+42,ry);ctx.lineTo(cx-earthR-5,ry);
+    ctx.strokeStyle='rgba(255,220,60,.06)';ctx.lineWidth=1;ctx.stroke();
+  }
+
+  // Desenha o Sol visível na cena
+  drawSun(sunX,sunY,38,t);
+  if(window.showLbl){
+    ctx.font='10px Space Mono';ctx.fillStyle='rgba(255,220,60,.85)';ctx.textAlign='center';
+    ctx.fillText('Sol',sunX,sunY+55);
+  }
+
+  // shadow cone (sombra da Terra projetada para o lado oposto ao Sol)
+  const shadowDir = cx > sunX ? 1 : -1;
+  const shadowEnd = cx + shadowDir * 280;
+  const sg=ctx.createLinearGradient(cx,cy,shadowEnd,cy);
+  sg.addColorStop(0,'rgba(0,0,0,.55)');sg.addColorStop(1,'transparent');
+  ctx.beginPath();ctx.moveTo(cx,cy-earthR);ctx.lineTo(shadowEnd,cy-earthR*.2);ctx.lineTo(shadowEnd,cy+earthR*.2);ctx.lineTo(cx,cy+earthR);ctx.fillStyle=sg;ctx.fill();
+
+  if(window.showOrb){
+    // CORREÇÃO 4 (visual): Órbita desenhada como elipse quase circular
+    ctx.beginPath();ctx.ellipse(cx,cy,moA,moB,0,0,Math.PI*2);
+    ctx.strokeStyle='rgba(255,255,255,.08)';ctx.lineWidth=1;ctx.setLineDash([3,6]);ctx.stroke();ctx.setLineDash([]);
+  }
+
+  const illum=(Math.cos(lunaAngle+Math.PI)+1)/2;
+  // Moon body
+  ctx.beginPath();ctx.arc(moonX,moonY,moonR,0,Math.PI*2);ctx.fillStyle='#999';ctx.fill();
+  [[-.3,-.2,.28],[.2,.3,.18],[-.1,.1,.12]].forEach(([dx,dy,cr])=>{ctx.beginPath();ctx.arc(moonX+dx*moonR,moonY+dy*moonR,cr*moonR,0,Math.PI*2);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fill();});
+  const dg=ctx.createLinearGradient(moonX-moonR,moonY,moonX+moonR,moonY);
+  if(illum>.5){dg.addColorStop(0,'rgba(0,0,0,0)');dg.addColorStop(illum,'rgba(0,0,0,0)');dg.addColorStop(1,'rgba(0,0,0,.92)');}
+  else{dg.addColorStop(0,'rgba(0,0,0,.92)');dg.addColorStop(illum,'rgba(0,0,0,0)');dg.addColorStop(1,'rgba(0,0,0,0)');}
+  ctx.beginPath();ctx.arc(moonX,moonY,moonR,0,Math.PI*2);ctx.fillStyle=dg;ctx.fill();
+
+  // Earth
+  const gw=ctx.createRadialGradient(cx,cy,0,cx,cy,earthR*3);gw.addColorStop(0,'rgba(75,163,227,.28)');gw.addColorStop(1,'transparent');
+  ctx.beginPath();ctx.arc(cx,cy,earthR*3,0,Math.PI*2);ctx.fillStyle=gw;ctx.fill();
+  const eg=ctx.createRadialGradient(cx-earthR*.3,cy-earthR*.3,0,cx,cy,earthR);
+  eg.addColorStop(0,'#6fbfff');eg.addColorStop(.5,'#4ba3e3');eg.addColorStop(1,'#1a4a8a');
+  ctx.beginPath();ctx.arc(cx,cy,earthR,0,Math.PI*2);ctx.fillStyle=eg;ctx.fill();
+  ctx.beginPath();ctx.arc(cx-10,cy-8,12,0,Math.PI*2);ctx.fillStyle='rgba(34,139,34,.4)';ctx.fill();
+  ctx.beginPath();ctx.arc(cx+12,cy+5,8,0,Math.PI*2);ctx.fillStyle='rgba(34,139,34,.3)';ctx.fill();
+
+  if(window.showLbl){
+    ctx.font='10px Space Mono';ctx.textAlign='center';
+    ctx.fillStyle='rgba(200,221,245,.8)';ctx.fillText('Terra',cx,cy+earthR+14);ctx.fillText('Lua',moonX,moonY+moonR+13);
+  }
+
+  // CORREÇÃO 6: 8 fases da Lua com nomes corretos e ângulos contíguos sem sobreposição.
+  // Nomenclatura astronômica padrão:
+  //   Lua Nova (0), Crescente (waxing crescent), Quarto Crescente (first quarter ~π/2),
+  //   Gibosa Crescente, Lua Cheia (~π), Gibosa Minguante, Quarto Minguante (~3π/2), Minguante.
+  const pa=((lunaAngle%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
+  let pn;
+  if(pa<0.39||pa>=5.89)        pn='🌑 Lua Nova';
+  else if(pa<1.18)             pn='🌒 Lua Crescente';
+  else if(pa<1.96)             pn='🌓 Quarto Crescente';
+  else if(pa<2.75)             pn='🌔 Gibosa Crescente';
+  else if(pa<3.53)             pn='🌕 Lua Cheia';
+  else if(pa<4.32)             pn='🌖 Gibosa Minguante';
+  else if(pa<5.11)             pn='🌗 Quarto Minguante';
+  else                         pn='🌘 Lua Minguante';
+
+  const ph=document.getElementById('phHud');ph.style.display='block';
+  ph.innerHTML=`<div class="ph-name">${pn}</div><div style="font-size:.53rem;color:var(--muted)">Iluminação: ${Math.round(illum*100)}%</div>`;
+
+  // CORREÇÃO 7: Detecção de eclipse baseada na geometria de sombra correta.
+  // Eclipse Solar: Lua entre Terra e Sol (Lua a oeste/esquerda da Terra) e alinhada no eixo Y.
+  //   → Sombra da Lua cai sobre a Terra.
+  // Eclipse Lunar: Terra entre Sol e Lua (Lua a leste/direita da Terra) e alinhada,
+  //   ou seja, a Lua entra no cone de sombra (umbra) projetado pela Terra para o lado oposto ao Sol.
+  //   Como o Sol está à esquerda (sunX < cx), a sombra da Terra projeta-se para a direita.
+  const aY=Math.abs(moonY-cy);
+  const ea=document.getElementById('ecAlert');
+  const inUmbra = moonX > cx+earthR && aY < earthR*.5; // Lua na sombra da Terra (umbra)
+  // Eclipse Solar: Lua está entre o Sol e a Terra, alinhada no eixo Y.
+  // Usa distância entre Luna e Sol em vez de moonX absoluto para funcionar em qualquer resolução de tela.
+  const inSolar = moonX < cx-earthR && moonX > sunX && aY < moonR*2.5;
+
+  // Efeito visual: Eclipse Lunar — Lua fica avermelhada (lua de sangue)
+  if(inUmbra){
+    ctx.beginPath();ctx.arc(moonX,moonY,moonR,0,Math.PI*2);
+    ctx.fillStyle='rgba(180,30,0,.72)';ctx.fill();
+    ctx.beginPath();ctx.arc(moonX,moonY,moonR+4,0,Math.PI*2);
+    ctx.strokeStyle='rgba(200,50,0,.35)';ctx.lineWidth=3;ctx.stroke();
+  }
+
+  // Efeito visual: Eclipse Solar — sombra da Lua sobre a Terra
+  if(inSolar){
+    const shadowX=moonX+( cx-moonX)*0.55;
+    const shadowY=moonY+(cy-moonY)*0.55;
+    const sg2=ctx.createRadialGradient(shadowX,shadowY,0,shadowX,shadowY,earthR*0.7);
+    sg2.addColorStop(0,'rgba(0,0,0,.65)');sg2.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.beginPath();ctx.arc(shadowX,shadowY,earthR*0.7,0,Math.PI*2);
+    ctx.fillStyle=sg2;ctx.fill();
+  }
+
+  if(inSolar){ea.style.display='block';ea.textContent='☀️ ECLIPSE SOLAR ☀️';ea.style.color='#FFD700';}
+  else if(inUmbra){ea.style.display='block';ea.textContent='🌑 ECLIPSE LUNAR 🌑';ea.style.color='#ff6b35';}
+  else{ea.style.display='none';}
+}
+
+// ═══════════════════════════════════════════════
+// LOOP
+// ═══════════════════════════════════════════════
+function loop(){
+  if(!paused)tAnim+=.016*speed;
+  document.getElementById('hudT').textContent=(tAnim/(Math.PI*2)).toFixed(1)+' anos';
+  document.getElementById('hudS').textContent=parseFloat(speed).toFixed(1)+'×';
+  if(CUR==='solar')drawSolar(tAnim);
+  else if(CUR==='kepler')drawKepler(tAnim);
+  else if(CUR==='grav')drawGravity(tAnim);
+  else if(CUR==='luna')drawLuna(tAnim);
+  requestAnimationFrame(loop);
+}
+
+// ═══════════════════════════════════════════════
+// SIDEBAR
+// ═══════════════════════════════════════════════
+function buildSidebar(){
+  const s=document.getElementById('sidebar');
+  if(CUR==='solar')s.innerHTML=solarHTML();
+  else if(CUR==='kepler')s.innerHTML=keplerHTML();
+  else if(CUR==='grav')s.innerHTML=gravHTML();
+  else if(CUR==='luna')s.innerHTML=lunaHTML();
+}
+
+function solarHTML(){return`
+  <div class="panel-title">Simulação</div>
+  <div class="ctrl">
+    <button class="btn ${paused?'':'active'}" onclick="togglePause()">${paused?'▶ Iniciar':'⏸ Pausar'}</button>
+    <button class="btn org" onclick="resetSolar()">↺ Reiniciar</button>
+    <div class="sl-row"><div class="sl-lbl">Velocidade <span id="sL">${speed}×</span></div>
+    <input type="range" min=".1" max="15" step=".1" value="${speed}" oninput="setSpd(this.value)"></div>
+  </div>
+  <div class="panel-title">Visualização</div>
+  <div class="ctrl"><div class="tog-row">
+    <button class="tog ${window.showOrb?'on':''}" onclick="tog('showOrb')">Órbitas</button>
+    <button class="tog ${window.showLbl?'on':''}" onclick="tog('showLbl')">Nomes</button>
+    <button class="tog ${window.showVec?'on':''}" onclick="tog('showVec')">Vel.</button>
+    <button class="tog ${window.showGrid?'on':''}" onclick="tog('showGrid')">Grid</button>
+  </div></div>
+  <div class="panel-title">Planetas</div>
+  <div class="pl-list">${planets.map((p,i)=>`
+    <div class="pl-item ${selPl===i?'sel':''}" onclick="selPlanet(${i})">
+      <div class="pl-dot" style="background:${p.color}"></div>
+      <div class="pl-name">${p.name}</div>
+      <div class="pl-data">${p.period}a</div>
+    </div>`).join('')}</div>
+  ${selPl!==null?`<div class="panel-title">Ajustar — ${planets[selPl].name}</div>
+  <div class="ctrl">
+    <div class="sl-row"><div class="sl-lbl">Raio orbital <span id="oL">${Math.round(planets[selPl].orbit)}</span></div>
+    <input type="range" min="45" max="450" step="2" value="${planets[selPl].orbit}" oninput="adjOrb(this.value)"></div>
+    <div class="sl-row"><div class="sl-lbl">Tamanho <span id="sZ">${planets[selPl].r}</span></div>
+    <input type="range" min="3" max="25" step="1" value="${planets[selPl].r}" oninput="adjSz(this.value)"></div>
+    <div class="sl-row"><div class="sl-lbl">Velocidade <span id="pV">${planets[selPl].spd.toFixed(2)}</span> <span style="color:var(--accent2);font-size:.48rem">⚠ sobrepõe 3ª Lei</span></div>
+    <input type="range" min=".002" max="6" step=".01" value="${planets[selPl].spd}" oninput="adjSpd(this.value)"></div>
+  </div>`:''}
+  <div class="panel-title">Dica</div>
+  <div class="info-box"><strong>Interatividade</strong>Clique num planeta para ajustar seus parâmetros. Arraste diretamente na tela para mover os planetas. Scroll para dar zoom!</div>
+`;}
+
+function keplerHTML(){return`
+  <div class="panel-title">Simulação</div>
+  <div class="ctrl">
+    <button class="btn ${paused?'':'active'}" onclick="togglePause()">${paused?'▶ Iniciar':'⏸ Pausar'}</button>
+    <div class="sl-row"><div class="sl-lbl">Velocidade <span id="sL">${speed}×</span></div>
+    <input type="range" min=".1" max="5" step=".1" value="${speed}" oninput="setSpd(this.value)"></div>
+  </div>
+  <div class="panel-title">Escolha a Lei</div>
+  <div class="ctrl">
+    <button class="btn gld ${kepLaw===1?'active':''}" onclick="setKLaw(1)">1ª Lei — Órbitas Elípticas</button>
+    <button class="btn gld ${kepLaw===2?'active':''}" onclick="setKLaw(2)">2ª Lei — Lei das Áreas</button>
+    <button class="btn gld ${kepLaw===3?'active':''}" onclick="setKLaw(3)">3ª Lei — Lei dos Períodos</button>
+  </div>
+  <div class="panel-title">Explicação</div>
+  <div class="info-box">
+    ${kepLaw===1?'<strong>1ª Lei (1609)</strong>Todo planeta descreve uma órbita elíptica tendo o Sol num dos focos. A elipse tem dois focos — o Sol ocupa um deles. A excentricidade (e=c/a) mede o quão "achatada" é a elipse.':''}
+    ${kepLaw===2?'<strong>2ª Lei (1609)</strong>O raio vetor Sol→planeta varre áreas iguais em tempos iguais. Consequência: o planeta acelera no periélio (mais perto do Sol) e desacelera no afélio. É uma consequência da conservação do momento angular.':''}
+    ${kepLaw===3?'<strong>3ª Lei (1619)</strong>T²/a³ = constante. O quadrado do período é proporcional ao cubo do semi-eixo maior. Newton derivou isso a partir da Lei da Gravitação Universal: F = GMm/r². Quanto mais longe do Sol, maior o período!':''}
+  </div>
+`;}
+
+function gravHTML(){return`
+  <div class="panel-title">Simulação</div>
+  <div class="ctrl">
+    <button class="btn ${paused?'':'active'}" onclick="togglePause()">${paused?'▶ Iniciar':'⏸ Pausar'}</button>
+    <div class="sl-row"><div class="sl-lbl">Velocidade <span id="sL">${speed}×</span></div>
+    <input type="range" min=".1" max="5" step=".1" value="${speed}" oninput="setSpd(this.value)"></div>
+  </div>
+  <div class="panel-title">Presets</div>
+  <div class="ctrl">
+    <button class="btn" onclick="initGrav('default');buildSidebar()">↺ 2 Corpos (padrão)</button>
+    <button class="btn org" onclick="initGrav('binary');buildSidebar()">⭐ Estrela Binária</button>
+    <button class="btn" onclick="initGrav('three');buildSidebar()">△ Problema dos 3 Corpos</button>
+  </div>
+  <div class="panel-title">Visualização</div>
+  <div class="ctrl"><div class="tog-row">
+    <button class="tog ${window.showVec?'on':''}" onclick="tog('showVec')">Vetores vel.</button>
+  </div></div>
+  ${gravBodies.map((b,i)=>`
+  <div class="panel-title">${b.name}</div>
+  <div class="ctrl">
+    <div class="sl-row"><div class="sl-lbl">Massa <span id="m${i}L">${b.mass.toFixed(1)}</span></div>
+    <input type="range" min=".3" max="6" step=".1" value="${b.mass}" oninput="setGM(${i},this.value)"></div>
+  </div>`).join('')}
+  <div class="panel-title">Sobre</div>
+  <div class="info-box"><strong>F = G·m₁·m₂/r²</strong>A força aumenta com as massas e diminui com o quadrado da distância entre os centros de massa. Observe o ponto branco — é o Centro de Massa! Os dois corpos orbitam em torno dele.</div>
+`;}
+
+function lunaHTML(){return`
+  <div class="panel-title">Simulação</div>
+  <div class="ctrl">
+    <button class="btn ${paused?'':'active'}" onclick="togglePause()">${paused?'▶ Iniciar':'⏸ Pausar'}</button>
+    <div class="sl-row"><div class="sl-lbl">Velocidade <span id="sL">${speed}×</span></div>
+    <input type="range" min=".1" max="15" step=".1" value="${speed}" oninput="setSpd(this.value)"></div>
+  </div>
+  <div class="panel-title">Visualização</div>
+  <div class="ctrl"><div class="tog-row">
+    <button class="tog ${window.showOrb?'on':''}" onclick="tog('showOrb')">Órbita</button>
+    <button class="tog ${window.showLbl?'on':''}" onclick="tog('showLbl')">Nomes</button>
+  </div></div>
+  <div class="panel-title">Fases da Lua</div>
+  <div class="info-box"><strong>Ciclo Lunar: 29,5 dias</strong>
+    🌑 Lua Nova — entre Terra e Sol<br>
+    🌒 Lua Crescente — fio crescente<br>
+    🌓 Quarto Crescente — metade iluminada<br>
+    🌔 Gibosa Crescente — mais que metade<br>
+    🌕 Lua Cheia — Terra entre Sol e Lua<br>
+    🌖 Gibosa Minguante — mais que metade<br>
+    🌗 Quarto Minguante — metade oposta<br>
+    🌘 Lua Minguante — fio minguante<br><br>
+    A fase depende do ângulo Terra-Lua-Sol.
+  </div>
+  <div class="panel-title">Eclipses</div>
+  <div class="info-box"><strong>Eclipse Solar</strong>
+    Lua entre Terra e Sol (Lua Nova alinhada). Sombra da Lua cobre parte da Terra.<br><br>
+    <strong>Eclipse Lunar</strong>
+    Terra entre Sol e Lua (Lua Cheia alinhada). Lua entra no cone de umbra da Terra.<br><br>
+    <span style="color:var(--gold)">⚠ Veja o aviso piscando na tela!</span>
+  </div>
+`;}
+
+// ═══════════════════════════════════════════════
+// CONTROLS
+// ═══════════════════════════════════════════════
+function switchTab(t){
+  CUR=t;
+  document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+  selPl=null;document.getElementById('selInfo').className='sel-info';
+  document.getElementById('kepOv').style.display='none';
+  document.getElementById('ecAlert').style.display='none';
+  document.getElementById('phHud').style.display='none';
+  kepSweep=[];
+  const M={solar:'Sistema Solar',kepler:'Leis de Kepler',grav:'Gravitação Universal',luna:'Lua & Eclipses'};
+  const H={solar:'Arraste planetas • Scroll zoom',kepler:'Escolha a lei',grav:'Ajuste as massas',luna:'Observe as fases'};
+  document.getElementById('modLbl').textContent=M[t];document.getElementById('modHint').textContent=H[t];
+  document.getElementById('dHint').style.display=t==='solar'?'block':'none';
+  buildSidebar();
+}
+function togglePause(){paused=!paused;buildSidebar();}
+function setSpd(v){speed=parseFloat(v);const e=document.getElementById('sL');if(e)e.textContent=parseFloat(v).toFixed(1)+'×';}
+function tog(p){window[p]=!window[p];buildSidebar();}
+function selPlanet(i){selPl=selPl===i?null:i;if(selPl===null)document.getElementById('selInfo').className='sel-info';buildSidebar();}
+function resetSolar(){planets=PT.map(p=>({...p}));selPl=null;tAnim=0;buildSidebar();}
+// Ao ajustar o raio orbital, recalcula spd pela 3ª Lei de Kepler (T²∝a³)
+function adjOrb(v){if(selPl===null)return;const ov=parseFloat(v);planets[selPl].orbit=ov;const earthOrbit=PT[2].orbit;planets[selPl].spd=Math.pow(earthOrbit/ov,1.5);const e=document.getElementById('oL');if(e)e.textContent=Math.round(v);const ev=document.getElementById('pV');if(ev)ev.textContent=planets[selPl].spd.toFixed(2);}
+function adjSz(v){if(selPl===null)return;planets[selPl].r=parseFloat(v);const e=document.getElementById('sZ');if(e)e.textContent=v;}
+function adjSpd(v){if(selPl===null)return;planets[selPl].spd=parseFloat(v);const e=document.getElementById('pV');if(e)e.textContent=parseFloat(v).toFixed(2);}
+function setKLaw(l){kepLaw=l;kepAngle=0;kepSweep=[];buildSidebar();}
+function setGM(i,v){if(gravBodies[i])gravBodies[i].mass=parseFloat(v);const e=document.getElementById(`m${i}L`);if(e)e.textContent=parseFloat(v).toFixed(1);}
+
+// ═══════════════════════════════════════════════
+// MOUSE
+// ═══════════════════════════════════════════════
+cvs.addEventListener('mousedown',e=>{
+  if(CUR!=='solar')return;
+  wasDragging=false;
+  const rect=cvs.getBoundingClientRect();
+  const mx=(e.clientX-rect.left-panX)/zoom,my=(e.clientY-rect.top-panY)/zoom;
+  const cx=(cvs.width/2-panX)/zoom,cy=(cvs.height/2-panY)/zoom;
+  let hit=null;
+  planets.forEach((p,i)=>{const pos=plPos(p,cx,cy,tAnim);if(Math.sqrt((mx-pos.x)**2+(my-pos.y)**2)<p.r+10)hit=i;});
+  if(hit!==null){dragging=hit;selPl=hit;buildSidebar();}
+  else{isPan=true;panStart={x:e.clientX-panX,y:e.clientY-panY};}
+});
+
+cvs.addEventListener('mousemove',e=>{
+  if(CUR!=='solar')return;
+  const rect=cvs.getBoundingClientRect();
+  if(dragging!==null){
+    wasDragging=true;
+    const mx=(e.clientX-rect.left-panX)/zoom,my=(e.clientY-rect.top-panY)/zoom;
+    const cx=(cvs.width/2-panX)/zoom,cy=(cvs.height/2-panY)/zoom;
+    // CORREÇÃO 1: offset zerado — planeta segue o cursor sem salto
+    const nx=mx,ny=my;
+    const newOrbit=Math.sqrt((nx-cx)**2+(ny-cy)**2);
+    planets[dragging].orbit=newOrbit;
+    planets[dragging].spd=Math.pow(PT[2].orbit/newOrbit,1.5);
+    planets[dragging].ao=Math.atan2(ny-cy,nx-cx)-tAnim*planets[dragging].spd;
+  }else if(isPan&&panStart){panX=e.clientX-panStart.x;panY=e.clientY-panStart.y;}
+  else{
+    const mx=(e.clientX-rect.left-panX)/zoom,my=(e.clientY-rect.top-panY)/zoom;
+    const cx=(cvs.width/2-panX)/zoom,cy=(cvs.height/2-panY)/zoom;
+    let on=false;planets.forEach(p=>{const pos=plPos(p,cx,cy,tAnim);if(Math.sqrt((mx-pos.x)**2+(my-pos.y)**2)<p.r+10)on=true;});
+    cvs.style.cursor=on?'grab':'default';
+  }
+});
+
+// CORREÇÃO 2 & 8: wasDragging registra se houve movimento antes de mouseup
+// Ao soltar o arraste, reancora ao ao tAnim atual para evitar salto ao retomar simulação pausada
+cvs.addEventListener('mouseup',()=>{
+  if(dragging!==null){
+    const p=planets[dragging];
+    const rect=cvs.getBoundingClientRect();
+    // recalcula ao com base na posição angular atual do planeta e o tAnim vigente
+    const cx=(cvs.width/2-panX)/zoom,cy=(cvs.height/2-panY)/zoom;
+    const pos=plPos(p,cx,cy,tAnim);
+    p.ao=Math.atan2(pos.y-cy,pos.x-cx)-tAnim*p.spd;
+  }
+  dragging=null;isPan=false;panStart=null;setTimeout(()=>{wasDragging=false;},0);
+});
+cvs.addEventListener('mouseleave',()=>{dragging=null;isPan=false;panStart=null;wasDragging=false;}); // mouseleave pode zerar pois não haverá click
+
+cvs.addEventListener('click',e=>{
+  // CORREÇÃO 2 & 8: usa wasDragging (flag separado) para bloquear click após arraste
+  if(CUR!=='solar'||wasDragging)return;
+  const rect=cvs.getBoundingClientRect();
+  const mx=(e.clientX-rect.left-panX)/zoom,my=(e.clientY-rect.top-panY)/zoom;
+  const cx=(cvs.width/2-panX)/zoom,cy=(cvs.height/2-panY)/zoom;
+  let hit=null;planets.forEach((p,i)=>{const pos=plPos(p,cx,cy,tAnim);if(Math.sqrt((mx-pos.x)**2+(my-pos.y)**2)<p.r+10)hit=i;});
+  selPl=hit;
+  if(hit===null){
+    document.getElementById('selInfo').className='sel-info';
+  } else {
+    const p=planets[hit];
+    document.getElementById('selName').textContent=p.name;
+    document.getElementById('selData').innerHTML=
+      `<div class="sel-row"><span class="sel-key">Massa</span><span>${p.mass}</span></div>`+
+      `<div class="sel-row"><span class="sel-key">Dist. média</span><span>${p.dist}</span></div>`+
+      `<div class="sel-row"><span class="sel-key">Período</span><span>${p.period} anos</span></div>`+
+      `<div class="sel-row"><span class="sel-key">Excentricidade</span><span>${p.eccen}</span></div>`+
+      `<div style="margin-top:5px;color:var(--muted);font-size:.52rem;">${p.info}</div>`;
+    document.getElementById('selInfo').className='sel-info vis';
+  }
+  buildSidebar();
+  wasDragging=false;
+});
+
+cvs.addEventListener('wheel',e=>{
+  if(CUR!=='solar')return;e.preventDefault();
+  const rect=cvs.getBoundingClientRect();
+  const mx=e.clientX-rect.left,my=e.clientY-rect.top;
+  const prevZoom=zoom;
+  zoom=Math.min(4,Math.max(.3,zoom*(e.deltaY<0?1.1:.91)));
+  panX=mx-(mx-panX)*(zoom/prevZoom);
+  panY=my-(my-panY)*(zoom/prevZoom);
+},{passive:false});
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+setTimeout(()=>{initGrav('default');buildSidebar();loop();},0);
+</script>
+
+<!-- WELCOME MODAL -->
+<style>
+#welcome-overlay{position:fixed;inset:0;background:rgba(2,5,16,0.85);backdrop-filter:blur(6px);z-index:9999;display:flex;align-items:center;justify-content:center;}
+#welcome-box{background:linear-gradient(135deg,#0a1628,#0d1e38);border:1px solid rgba(0,212,255,0.3);border-radius:14px;padding:36px 40px 30px;max-width:520px;width:90%;position:relative;box-shadow:0 0 60px rgba(0,212,255,0.15),0 0 120px rgba(0,0,0,0.8);}
+#welcome-close{position:absolute;top:14px;right:16px;background:none;border:1px solid rgba(0,212,255,0.25);color:rgba(0,212,255,0.7);width:28px;height:28px;border-radius:4px;cursor:pointer;font-size:1rem;line-height:1;display:flex;align-items:center;justify-content:center;transition:all .2s;font-family:'Space Mono',monospace;}
+#welcome-close:hover{background:rgba(0,212,255,0.15);color:var(--accent);border-color:var(--accent);}
+#welcome-box h2{font-family:'Orbitron',monospace;font-size:1rem;letter-spacing:.18em;color:#00d4ff;text-shadow:0 0 20px rgba(0,212,255,0.5);margin-bottom:6px;}
+#welcome-box .wl-sub{font-size:.58rem;color:#4a6080;letter-spacing:.18em;text-transform:uppercase;margin-bottom:22px;}
+#welcome-box ul{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:24px;}
+#welcome-box ul li{display:flex;align-items:flex-start;gap:10px;font-size:.6rem;color:#7fa8cc;line-height:1.7;}
+#welcome-box ul li .wl-icon{flex-shrink:0;width:22px;height:22px;border-radius:4px;background:rgba(0,212,255,0.08);border:1px solid rgba(0,212,255,0.2);display:flex;align-items:center;justify-content:center;font-size:.75rem;margin-top:1px;}
+#welcome-box ul li strong{color:#00d4ff;display:block;font-size:.58rem;letter-spacing:.05em;}
+#welcome-divider{height:1px;background:linear-gradient(90deg,transparent,rgba(0,212,255,0.2),transparent);margin-bottom:18px;}
+#welcome-credit{font-size:.55rem;color:#4a6080;letter-spacing:.1em;text-align:center;}
+#welcome-credit a{color:rgba(255,215,0,0.75);text-decoration:none;transition:color .2s;}
+#welcome-credit a:hover{color:#ffd700;}
+#welcome-btn{display:block;margin:20px auto 0;padding:9px 30px;font-family:'Orbitron',monospace;font-size:.65rem;letter-spacing:.15em;border:1px solid #00d4ff;background:rgba(0,212,255,0.08);color:#00d4ff;border-radius:5px;cursor:pointer;transition:all .2s;text-transform:uppercase;}
+#welcome-btn:hover{background:rgba(0,212,255,0.2);box-shadow:0 0 20px rgba(0,212,255,0.3);}
+</style>
+
+<div id="welcome-overlay">
+  <div id="welcome-box">
+    <button id="welcome-close" onclick="document.getElementById('welcome-overlay').style.display='none'" title="Fechar">✕</button>
+    <h2>✦ BEM-VINDO AO ASTROLAB</h2>
+    <div class="wl-sub">Simulador Interativo de Astronomia</div>
+    <ul>
+      <li>
+        <div class="wl-icon">🪐</div>
+        <div><strong>Abas superiores</strong>Navegue entre os módulos: Sistema Solar, Gravitação, Espectro, Exoplanetas, Missões e mais.</div>
+      </li>
+      <li>
+        <div class="wl-icon">🖱️</div>
+        <div><strong>Interação na tela</strong>Arraste para mover a visualização, use o scroll do mouse para dar zoom e clique em objetos para ver suas informações.</div>
+      </li>
+      <li>
+        <div class="wl-icon">⚙️</div>
+        <div><strong>Painel lateral</strong>Controle velocidade, exiba órbitas, ative labels e ajuste parâmetros de cada simulação.</div>
+      </li>
+      <li>
+        <div class="wl-icon">▶️</div>
+        <div><strong>Simulação</strong>Use os botões Play/Pause e Reset para controlar o tempo. Explore cenários pré-configurados no menu de configurações.</div>
+      </li>
+    </ul>
+    <div id="welcome-divider"></div>
+    <div id="welcome-credit">Desenvolvido por <a href="https://www.linkedin.com/in/eduardacastro21" target="_blank" rel="noopener">Eduarda Castro</a></div>
+    <button id="welcome-btn" onclick="document.getElementById('welcome-overlay').style.display='none'">Explorar o Universo →</button>
+  </div>
+</div>
+
+</body>
+</html>
